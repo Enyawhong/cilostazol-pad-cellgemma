@@ -6,10 +6,10 @@
 
 Open-science computational study using Google DeepMind's **CellGemma** (`google/cellgemma-e4b`) locally across **24 truly independent human skeletal muscle donors** (3 cohorts, ~183k cells/nuclei) to test why cilostazol improves intermittent claudication—and whether local free-drug delivery is the limiting lever.
 
-> **Read the full `v1.1.0` Technical Note (including peer-review statistical corrections & wet-lab protocol):** [`TECHNICAL_NOTE.md`](TECHNICAL_NOTE.md)
+> **Read the full `v1.1.0` Technical Note (including statistical self-audit corrections & wet-lab protocol):** [`TECHNICAL_NOTE.md`](TECHNICAL_NOTE.md)
 
 ## What's New in `v1.1.0` (Donor-Paired Statistical Fix)
-Thanks to community peer review pointing out seed pseudoreplication in `v1.0.0` (where `N=5` random seeds on a pooled profile produced repeated $p=0.0079$ floor values), `v1.1.0` ([`patient_level_paired_analysis.py`](patient_level_paired_analysis.py)) re-ran the full screen across **24 truly independent human donors** (`6` biopsy-proven PAD patients with technical libraries merged + `18` non-PAD donors), **collapsing 3 seeds to 1 mean score per donor before paired Wilcoxon signed-rank tests**.
+Following a statistical self-audit of `v1.0.0` that caught seed pseudoreplication (where `N=5` random seeds on a pooled profile produced repeated $p=0.0079$ floor values), `v1.1.0` ([`patient_level_paired_analysis.py`](patient_level_paired_analysis.py)) re-ran the full screen across **24 truly independent human donors** (`6` biopsy-proven PAD patients with technical libraries merged + `18` non-PAD donors), **collapsing 3 seeds to 1 mean score per donor before paired Wilcoxon signed-rank tests**.
 
 ## TL;DR Findings (`v1.1.0` — Zero Seed Pseudoreplication)
 

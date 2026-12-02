@@ -10,7 +10,7 @@
 
 ## v1.1.0 Statistical Correction & Peer-Review Changelog
 
-Following helpful community peer review on `v1.0.0`, we corrected **seed-level pseudoreplication**:
+Following a statistical self-audit of `v1.0.0`, we corrected **seed-level pseudoreplication**:
 - **What was flawed in `v1.0.0`:** The initial Part A Mann–Whitney $p = 0.0079$ compared `N=5` stochastic sampling seeds (`temperature=0.7`) on the *same* pooled pseudobulk profile. That measured CellGemma's sampling consistency—not variance across independent human donors—and repeatedly hit the 5-vs-5 Mann–Whitney floor (`0.0079`).
 - **What changed in `v1.1.0`:** In [`patient_level_paired_analysis.py`](patient_level_paired_analysis.py) (414 GPU runs), we merged paired technical libraries in `GSE235143` into unique biological subjects (`n=1` per person), assembled all **24 truly independent human skeletal muscle donors** (`6` biopsy-proven PAD patients + `18` non-PAD donors), **collapsed 3 sampling seeds to a single mean score per donor before any hypothesis test**, and ran **two-sided paired Wilcoxon signed-rank tests paired within each donor**.
 - **What got stronger vs. what was downgraded:**
