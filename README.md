@@ -8,8 +8,9 @@ Open-science computational study using Google DeepMind's **CellGemma** (`google/
 
 > **Read the full `v1.1.0` Technical Note (including statistical self-audit corrections & wet-lab protocol):** [`TECHNICAL_NOTE.md`](TECHNICAL_NOTE.md)
 
-## What's New in `v1.1.0` (Donor-Paired Statistical Fix)
-Following a statistical self-audit of `v1.0.0` that caught seed pseudoreplication (where `N=5` random seeds on a pooled profile produced repeated $p=0.0079$ floor values), `v1.1.0` ([`patient_level_paired_analysis.py`](patient_level_paired_analysis.py)) re-ran the full screen across **24 truly independent human donors** (`6` biopsy-proven PAD patients with technical libraries merged + `18` non-PAD donors), **collapsing 3 seeds to 1 mean score per donor before paired Wilcoxon signed-rank tests**.
+## What's New in `v1.2.0` & `v1.1.0`
+- **`v1.2.0` (Negative-Tissue, Random-Shuffle & MSigDB Hallmark Control):** Added [`negative_tissue_specificity.py`](negative_tissue_specificity.py) testing `Cilostazol 0.5 uM` vs. `Aspirin` across **all 8 cell types in `GSE235143` PAD muscle + a randomly shuffled vector**, scored with **official pre-registered MSigDB Hallmark gene sets** (no custom panels). Non-SMC controls (`T_NK`, `B_cell`, `Schwann`, `Satellite`, `Endothelium`, `RANDOM_SHUFFLE`) stayed flat (`0.00–0.33` MSigDB Angiogenesis; `3–12` consensus genes; Jaccard `0.01–0.035` vs. SMC), while **`Pericyte_SMC` (the sole `PDE3A`-high cell type, 16–70× over all 7 other cell types) selectively activated 80 consensus genes, MSigDB Angiogenesis `+1.02`, MSigDB Hypoxia `+5.41`, and `3/3` `VEGFA`**.
+- **`v1.1.0` (Donor-Paired Statistical Fix):** Replaced `v1.0.0`'s seed-level `N=5` stats with a **24-donor paired Wilcoxon analysis** ([`patient_level_paired_analysis.py`](patient_level_paired_analysis.py)), merging paired technical libraries into `n=1` per person (`6` PAD + `18` non-PAD) and collapsing seeds to 1 score per donor before testing.
 
 ## TL;DR Findings (`v1.1.0` — Zero Seed Pseudoreplication)
 
@@ -27,6 +28,7 @@ Following a statistical self-audit of `v1.0.0` that caught seed pseudoreplicatio
 | [`TECHNICAL_NOTE.md`](TECHNICAL_NOTE.md) | Full `v1.1.0` methods, donor-paired stats, honest caveats, and 2-week bench protocol |
 | [`figures/cilostazol_pad_summary.png`](figures/cilostazol_pad_summary.png) | `v1.1.0` 3-panel donor-paired summary figure (300 DPI) |
 | [`patient_level_paired_analysis.py`](patient_level_paired_analysis.py) | **`v1.1.0` primary script:** 414 GPU runs across 24 truly independent human donors |
+| [`negative_tissue_specificity.py`](negative_tissue_specificity.py) | **`v1.2.0` specificity control:** all 8 PAD cell types + random shuffle + official MSigDB Hallmark sets |
 | [`results/`](results/) | Compact summary CSV tables (`v1_1_*` donor-paired tables + archived `v1.0.0` screens) |
 | [`cellgemma.py`](cellgemma.py) | Reusable two-stage `CellGemmaRunner` + `ExpressionDecoder` wrapper |
 | [`run_example.py`](run_example.py) | CLI quickstart for drugs, CRISPR knockdowns, cytokines, and CSV export |

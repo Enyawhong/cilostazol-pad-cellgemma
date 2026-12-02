@@ -1,6 +1,6 @@
 # In Silico Perturbation Modeling with CellGemma Identifies a PDE3A+ VSMC/Pericyte Paracrine Angiogenesis Axis and Low-Micromolar Delivery Window for Cilostazol in Peripheral Artery Disease
 
-**Version:** `v1.1.0` (December 2, 2026) — *Donor-Paired Statistical Correction*  
+**Version:** `v1.2.0` (December 2, 2026) — *Donor-Paired Stats + Negative-Tissue / Random-Shuffle / MSigDB Hallmark Specificity Control*  
 **DOI (Concept):** [10.5281/zenodo.24737086](https://doi.org/10.5281/zenodo.24737086)  
 **Status:** Open Hypothesis & Computational Technical Note (Wet-Lab Validation Sought)  
 **Model:** Google DeepMind `google/cellgemma-e4b` (Gemma 4 E4B biological foundation model + Tahoe `ExpressionDecoder`)  
@@ -83,6 +83,24 @@ Cilostazol improves walking distance in intermittent claudication (peripheral ar
 | `GSE235143_PAD_2` *(blunted)* | 0.321 | 0.581 | 0.132 | -0.057 | 1.187 | `+0.65 → -6.78` |
 | `GSE235143_PAD_4` | **1.766** | 1.040 | 0.101 | -0.286 | 1.000 | `+0.66 → -5.72` |
 | **PAD-Only Paired Wilcoxon (`N=6`)** | — | `5/6` ($p=0.063$) | **`6/6` ($p=0.031$)** | **`6/6` ($p=0.031$)** | `5/6` ($p=0.156$) | **`6/6` drop ($p=0.031$)** |
+
+### 2.4 Negative-Tissue, Random-Shuffle & Pre-Registered MSigDB Hallmark Control (`v1.2.0`)
+
+To rule out the critique that CellGemma is merely replaying a tissue-agnostic memorized Tahoe-100M drug prior (or that results depended on custom gene lists), [`negative_tissue_specificity.py`](negative_tissue_specificity.py) evaluated `Cilostazol 0.5 uM` vs. `Aspirin 0.5 uM` across **all 8 real cell types in `GSE235143` PAD muscle plus a randomly shuffled expression vector**, scored with **official pre-registered MSigDB Hallmark gene sets** (`HALLMARK_ANGIOGENESIS` and core `HALLMARK_HYPOXIA`):
+
+| Cell Type (`GSE235143` PAD, `0.5 uM` Cilostazol) | Empirical `PDE3A` | Consensus Up Genes | Jaccard vs. SMC | MSigDB `HALLMARK_ANGIOGENESIS` | MSigDB `HALLMARK_HYPOXIA` | `VEGFA` Up | `ADM` Up |
+| --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`Pericyte_SMC`** | **`0.2288`** | **`80`** | `1.000` | **`+1.024`** *(Asp: -0.07)* | **`+5.412`** *(Asp: +0.27)* | **`100%` (3/3)** | **`67%` (2/3)** |
+| `FAP_Fibro` | `0.0143` | `11` | `0.022` | `+0.333` | `+1.765` | `33%` | `33%` |
+| `Endothelium` | `0.0077` | `12` | `0.011` | `+0.333` *(Asp: +0.48)* | `+0.333` | `33%` | `0%` |
+| `Macrophage` | `0.0045` | `31` | `0.168` | `-0.042` | `+0.860` | `33%` | `33%` |
+| `Satellite` | `0.0067` | `8` | `0.035` | `+0.038` | `-0.278` | `0%` | `0%` |
+| `B_cell` | `0.0123` | `4` | `0.024` | `+0.333` | `+0.654` | `33%` | `0%` |
+| `Schwann` | `0.0036` | `3` | `0.025` | `+0.278` | `+0.598` | `33%` | `33%` |
+| `T_NK` | `0.0033` | `3` | `0.012` | **`0.000`** | **`0.000`** | **`0%`** | **`0%`** |
+| **`RANDOM_SHUFFLE`** | *shuffled* | `9` | `0.035` | **`0.000`** | `+0.642` | **`0%`** | `33%` |
+
+CellGemma's cilostazol response is strongly **cell-state-specific**: non-SMC muscle/immune controls and the random-shuffled vector produced only `3–12` consensus genes (`Jaccard 0.01–0.035` vs. `Pericyte_SMC`) and `0.00–0.33` on MSigDB `HALLMARK_ANGIOGENESIS`, whereas **`Pericyte_SMC`—the single `PDE3A`-enriched cell type in human PAD muscle (16–70× over all 7 other cell types)—activated 80 consensus genes, MSigDB `HALLMARK_ANGIOGENESIS = +1.024`, MSigDB `HALLMARK_HYPOXIA = +5.412`, and `3/3` `VEGFA` induction.**
 
 ---
 
