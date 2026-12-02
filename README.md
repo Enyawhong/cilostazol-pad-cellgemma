@@ -1,45 +1,45 @@
-# GemmaCell — In Silico CellGemma Screen of Cilostazol in Human PAD Skeletal Muscle
+# cilostazol-pad-cellgemma
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24737086.svg)](https://doi.org/10.5281/zenodo.24737086)
 
-![Cilostazol PAD Summary](figures/cilostazol_pad_summary.png)
+Exploratory computational notebook testing cilostazol on public human peripheral artery disease (PAD) skeletal muscle single-cell datasets using Google DeepMind's `google/cellgemma-e4b`.
 
-Open-science computational study using Google DeepMind's **CellGemma** (`google/cellgemma-e4b`) locally across **24 truly independent human skeletal muscle donors** (3 cohorts, ~183k cells/nuclei) to test why cilostazol improves intermittent claudication—and whether local free-drug delivery is the limiting lever.
+![Summary Figure](figures/cilostazol_pad_summary.png)
 
-> **Read the full `v1.1.0` Technical Note (including statistical self-audit corrections & wet-lab protocol):** [`TECHNICAL_NOTE.md`](TECHNICAL_NOTE.md)
+## Background
 
-## What's New in `v1.2.0` & `v1.1.0`
-- **`v1.2.0` (Negative-Tissue, Random-Shuffle & MSigDB Hallmark Control):** Added [`negative_tissue_specificity.py`](negative_tissue_specificity.py) testing `Cilostazol 0.5 uM` vs. `Aspirin` across **all 8 cell types in `GSE235143` PAD muscle + a randomly shuffled vector**, scored with **official pre-registered MSigDB Hallmark gene sets** (no custom panels). Non-SMC controls (`T_NK`, `B_cell`, `Schwann`, `Satellite`, `Endothelium`, `RANDOM_SHUFFLE`) stayed flat (`0.00–0.33` MSigDB Angiogenesis; `3–12` consensus genes; Jaccard `0.01–0.035` vs. SMC), while **`Pericyte_SMC` (the sole `PDE3A`-high cell type, 16–70× over all 7 other cell types) selectively activated 80 consensus genes, MSigDB Angiogenesis `+1.02`, MSigDB Hypoxia `+5.41`, and `3/3` `VEGFA`**.
-- **`v1.1.0` (Donor-Paired Statistical Fix):** Replaced `v1.0.0`'s seed-level `N=5` stats with a **24-donor paired Wilcoxon analysis** ([`patient_level_paired_analysis.py`](patient_level_paired_analysis.py)), merging paired technical libraries into `n=1` per person (`6` PAD + `18` non-PAD) and collapsing seeds to 1 score per donor before testing.
+In vascular surgery clinic, cilostazol improves walking distance in some intermittent claudication patients over weeks to months, while barely helping others. Acute platelet inhibition and vasodilation do not fully explain that delayed timeline. This notebook tests a simple hypothesis: whether cilostazol induces a pro-angiogenic transcriptional response in human skeletal muscle vascular cells, and whether response depends on free local drug concentration.
 
-## TL;DR Findings (`v1.1.0` — Zero Seed Pseudoreplication)
+All inference was run locally on an NVIDIA RTX PRO 6000 Blackwell Workstation Edition (96 GB VRAM, PyTorch `bfloat16`, batch size 16-24, ~20 minutes total GPU runtime across ~800 batched 512-token inferences). Everything here is an in silico hypothesis. None of it proves clinical or biological efficacy without wet-lab experiments.
 
-1. **Empirical human muscle `PDE3A` target bed (3 independent cohorts, independent of AI):** `PDE3A` is **30–147× higher in VSMCs/pericytes than in capillary/arteriolar endothelium** across the Ageing Atlas (12 donors), `GSE235143` PAD (7 donors), and `GSE233882` PAD (5 donors)—and stays intact in PAD even as `VEGFA`, `ADM`, `EPAS1`, `KDR`, and `APLNR` drop.
-2. **Donor-paired `Pericyte_SMC` screen at `0.5 uM` (`N=24` independent donors):** Cilostazol beat **aspirin** (`24/24` donors, $p = 1.2 \times 10^{-7}$), **milrinone** (`24/24` donors, $p = 1.2 \times 10^{-7}$), and **pentoxifylline** (`22/24` donors, $p = 1.1 \times 10^{-6}$) on paracrine angiogenesis (`VEGFA` up `21/24` vs. aspirin, $p = 4.3 \times 10^{-5}$; `ADM` up `18/24` vs. pentoxifylline, $p = 1.7 \times 10^{-4}$) and preserved VSMC contractile identity (`23/24` vs. aspirin, $p = 1.0 \times 10^{-6}$). Among the **6 independent PAD patients alone**: `6/6` vs. aspirin & milrinone ($p = 0.031$), `5/6` vs. pentoxifylline ($p = 0.063$).
-3. **Biphasic delivery window (`0.5 uM` vs. `5 uM`, paired within each donor):** Raising cilostazol to `5 uM` dropped angiogenesis in **`21/24` donors** ($p = 3.0 \times 10^{-5}$) and caused **severe ribosomal/translation shutdown in `22/24` donors** (median `+1.33 → -7.84`, $p = 1.1 \times 10^{-6}$; `6/6` PAD patients, $p = 0.031$). Oral cilostazol is ~98% albumin-bound (`~0.05–0.15 uM` free systemic plasma) and limited by cardiac PDE3 toxicity—pointing toward **sustained low-µM local tissue delivery** rather than a high-dose bolus.
-4. **Honest downgrades & null results:** At the donor level, the anti-inflammatory shift weakened (`p=0.20` vs. pentoxifylline), raw transcriptome-wide reversal was confounded by ribosomal suppression, and genetic `PDE3A` knockdown in CellGemma did **not** phenocopy cilostazol's `VEGFA` burst. Even donor-paired $p$-values reflect *in-silico prediction consistency across human baselines*, not clinical proof. **Looking for a vascular biology bench partner** to run the 2-week VSMC + EC co-culture assay + `PDE3A` knockdown rescue.
+## Summary of Outputs
 
----
+Full tables and methods are in [TECHNICAL_NOTE.md](TECHNICAL_NOTE.md).
 
-## Repository Contents
+1. **Human muscle `PDE3A` baseline (public GEO / CELLxGENE data, no AI model):** Across three independent human skeletal muscle datasets (Ageing Atlas, 12 donors; `GSE235143` PAD, 7 unique donors; `GSE233882` PAD, 5 unique donors), `PDE3A` expression is 30x to 147x higher in VSMCs/pericytes (`Pericyte_SMC`) than in endothelial cells, and stays intact in PAD biopsies while `VEGFA`, `ADM`, `EPAS1`, `KDR`, and `APLNR` decline.
+2. **Donor-paired comparison at `0.5 uM` (`patient_level_paired_analysis.py`):** Paired technical libraries in `GSE235143` were merged so each human subject counts once (`N = 24` independent donors: 6 PAD patients, 18 non-PAD donors). Three random sampling seeds were averaged into one score per donor before paired testing. In `Pericyte_SMC`, cilostazol scored higher than aspirin in 24/24 donors (median paired delta +1.75), milrinone in 24/24 (+2.15), and pentoxifylline in 22/24 (+1.18). In the 6 PAD patients alone: 6/6 vs. aspirin and milrinone, 5/6 vs. pentoxifylline (median 2.25 vs. 0.43; `GSE235143_PAD_2` did not respond).
+3. **Dose comparison (`0.5 uM` vs. `5 uM` within the same 24 donors):** Increasing cilostazol from `0.5 uM` to `5 uM` lowered the angiogenesis score in 21/24 donors (median 1.87 down to 1.14) and caused broad ribosomal/translation downregulation in 22/24 donors (median +1.33 down to -7.84; 6/6 PAD patients). Because oral cilostazol is ~95-98% bound to plasma albumin (~0.05-0.15 uM free systemic plasma, likely lower in poorly perfused ischemic muscle) and systemic dose escalation is limited by cardiac PDE3 toxicity, sustained low-micromolar local delivery may be worth testing rather than a high-dose local bolus.
+4. **Negative-tissue and random-shuffle checks (`negative_tissue_specificity.py`):** Running `0.5 uM` cilostazol vs. aspirin across all 8 cell types in `GSE235143` PAD muscle plus a randomly shuffled expression vector, scored on standard MSigDB Hallmark sets (not custom lists), produced flat outputs in non-SMC cells (`T_NK`, `B_cell`, `Schwann`, `Satellite`, `Endothelium`, and `RANDOM_SHUFFLE`: 0.00-0.33 on `HALLMARK_ANGIOGENESIS`, 3-12 consensus genes, Jaccard 0.01-0.035 vs. `Pericyte_SMC`). `Pericyte_SMC` was the only cell type that responded strongly (80 consensus genes, `HALLMARK_ANGIOGENESIS` +1.02, `HALLMARK_HYPOXIA` +5.41, `VEGFA` up in 3/3 runs).
+5. **What did not hold up:**
+   - The anti-inflammatory signal washed out across individual donors (no meaningful separation vs. pentoxifylline).
+   - Raw transcriptome-wide PAD reversal scores were confounded by ribosomal gene suppression.
+   - Genetic `PDE3A` knockdown in CellGemma did not phenocopy cilostazol's `VEGFA` response (K562, the model's CRISPR training line, has near-zero `PDE3A`, and cilostazol may act through additional pathways).
+   - CellGemma's small-molecule fine-tuning comes from cancer cell lines (Tahoe-100M, which includes cilostazol at `0.05`, `0.5`, and `5 uM`), so predictions on primary human muscle cells remain unverified outside a dish.
 
-| File / Folder | Description |
-| --- | --- |
-| [`TECHNICAL_NOTE.md`](TECHNICAL_NOTE.md) | Full `v1.1.0` methods, donor-paired stats, honest caveats, and 2-week bench protocol |
-| [`figures/cilostazol_pad_summary.png`](figures/cilostazol_pad_summary.png) | `v1.1.0` 3-panel donor-paired summary figure (300 DPI) |
-| [`patient_level_paired_analysis.py`](patient_level_paired_analysis.py) | **`v1.1.0` primary script:** 414 GPU runs across 24 truly independent human donors |
-| [`negative_tissue_specificity.py`](negative_tissue_specificity.py) | **`v1.2.0` specificity control:** all 8 PAD cell types + random shuffle + official MSigDB Hallmark sets |
-| [`results/`](results/) | Compact summary CSV tables (`v1_1_*` donor-paired tables + archived `v1.0.0` screens) |
-| [`cellgemma.py`](cellgemma.py) | Reusable two-stage `CellGemmaRunner` + `ExpressionDecoder` wrapper |
-| [`run_example.py`](run_example.py) | CLI quickstart for drugs, CRISPR knockdowns, cytokines, and CSV export |
-| [`cilostazol_vascular_study.py`](cilostazol_vascular_study.py) | Exploratory screen: Human Skeletal Muscle Ageing Atlas (171 runs) |
-| [`pad_cilostazol_killtest.py`](pad_cilostazol_killtest.py) | `v1.0.0` pooled PAD screen (`GSE235143` + `GSE120642`, 204 runs) |
-| [`pad_sanity_check.py`](pad_sanity_check.py) | `v1.0.0` `GSE233882` replication + `PDE3A`/`PDE3B`/`SLC29A1` genetic KD check (75 runs) |
-| [`generate_figures.py`](generate_figures.py) | Reproduces `figures/cilostazol_pad_summary.png` |
+## Files
 
----
+- `cellgemma.py` - Wrapper for loading `google/cellgemma-e4b` and dataset `ExpressionDecoder`s
+- `run_example.py` - CLI runner for single drug or knockdown prompts
+- `patient_level_paired_analysis.py` - Primary 24-donor paired script (414 GPU runs, 3 seeds collapsed per donor)
+- `negative_tissue_specificity.py` - All 8 `GSE235143` PAD cell types + random shuffle + MSigDB Hallmark check (54 GPU runs)
+- `cilostazol_vascular_study.py` - Initial Ageing Atlas dose/control screen (171 GPU runs)
+- `pad_cilostazol_killtest.py` - Earlier pooled `GSE235143` screen (204 GPU runs; superseded by donor-paired stats)
+- `pad_sanity_check.py` - `GSE233882` pooled check + `PDE3A`/`PDE3B`/`SLC29A1` genetic knockdown check (75 GPU runs)
+- `generate_figures.py` - Regenerates `figures/cilostazol_pad_summary.png` from CSVs in `results/`
+- `results/` - Summary CSV outputs for all runs
+- `TECHNICAL_NOTE.md` - Detailed methods, tables, caveats, and a proposed VSMC + EC co-culture experiment
 
-## Quickstart
+## Reproducing Locally
 
 ```bash
 python -m venv .venv
@@ -48,12 +48,16 @@ python -m venv .venv
 
 pip install torch --index-url https://download.pytorch.org/whl/cu130
 pip install -r requirements.txt
+
 python run_example.py --smoke-test
 ```
 
-## License
-- Code: MIT License ([`LICENSE`](LICENSE))
-- Technical Note & Figures: CC-BY-4.0
-- CellGemma weights: Apache 2.0 (`google/cellgemma-e4b`)
+Public datasets used: Human Skeletal Muscle Ageing Atlas (CZ CELLxGENE, Endothelium and SMC), `GSE235143`, `GSE233882`, and `GSE120642` (NCBI GEO). Point scripts to local files with `PAD_DATA_DIR` (or place them in `data/`).
 
-*Disclaimer: Strictly computational, hypothesis-generating research. Not for clinical use.*
+## Looking for a Bench Partner
+
+I am a vascular surgeon, not a wet-lab biologist. If you work on PAD or vascular smooth muscle / endothelial co-cultures and want to test a protein-adjusted `0.02-10 uM` free cilostazol dose curve (with `PDE3A` knockdown rescue) in primary human cells, feel free to open an issue or reach out.
+
+## License
+
+Code is MIT ([LICENSE](LICENSE)). Text and figures are CC-BY-4.0. CellGemma weights are Apache 2.0 (`google/cellgemma-e4b`). Research use only; not for clinical use.
