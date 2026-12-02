@@ -1,6 +1,7 @@
 # In Silico Perturbation Modeling with CellGemma Identifies a PDE3A+ VSMC/Pericyte Paracrine Angiogenesis Axis and Low-Micromolar Delivery Window for Cilostazol in Peripheral Artery Disease
 
 **Date:** December 1, 2026  
+**DOI:** [10.5281/zenodo.24737086](https://doi.org/10.5281/zenodo.24737086)  
 **Status:** Open Hypothesis & Computational Technical Note (Wet-Lab Validation Sought)  
 **Model:** Google DeepMind `google/cellgemma-e4b` (Gemma 4 E4B biological foundation model + Tahoe `ExpressionDecoder`)  
 **Human Datasets:** Human Skeletal Muscle Ageing Atlas (19,317 cells), `GSE235143` (106,257 human PAD/control gastrocnemius cells), `GSE233882` (57,584 human PAD/control skeletal muscle nuclei), `GSE120642` (51 bulk human gastrocnemius samples: 15 Healthy, 20 Claudicant, 16 CLI)

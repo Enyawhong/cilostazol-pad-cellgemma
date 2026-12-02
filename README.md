@@ -1,5 +1,7 @@
 # GemmaCell — In Silico CellGemma Screen of Cilostazol in Human PAD Skeletal Muscle
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24737086.svg)](https://doi.org/10.5281/zenodo.24737086)
+
 ![Cilostazol PAD Summary](figures/cilostazol_pad_summary.png)
 
 Open-science computational study using Google DeepMind's **CellGemma** (`google/cellgemma-e4b`) locally on real human peripheral artery disease (PAD) skeletal muscle single-cell atlases to test why cilostazol improves intermittent claudication—and whether local free-drug delivery is the limiting lever.
