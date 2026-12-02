@@ -1,0 +1,12 @@
+# Install PyTorch with CUDA first:
+# pip install torch --index-url https://download.pytorch.org/whl/cu130
+transformers>=5.18.0
+accelerate
+safetensors
+huggingface_hub
+numpy
+pandas
+scipy
+anndata
+h5py
+matplotlib
